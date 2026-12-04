@@ -1,0 +1,52 @@
+name = "hazel-indofinity"
+main = "lib/index.js"
+compatibility_date = "2026-11-23"
+
+# Also reachable at https://hazel-indofinity.<your-subdomain>.workers.dev,
+# which is handy for testing before the custom domain is switched over.
+workers_dev = true
+
+# Serves the Worker on updater.indofinity.com. The indofinity.com zone must
+# be on Cloudflare, and any other DNS record for "updater" (e.g. the one that
+# pointed to Vercel) must be deleted first, or the deploy fails.
+routes = [
+  { pattern = "updater.indofinity.com", custom_domain = true }
+]
+
+[vars]
+# GitHub user/org and repository holding the releases of the Electron app.
+# Use the same values as the ACCOUNT and REPOSITORY variables on Vercel.
+ACCOUNT = "dikifi"
+REPOSITORY = "indofinity"
+
+# Refresh the cached release every x minutes.
+INTERVAL = "15"
+
+# Set to "1" to serve pre-releases only.
+# PRE = "1"
+
+# Only needed in private repo mode (TOKEN set), when the public address
+# differs from the one requests arrive on. Defaults to the request's origin.
+# URL = "https://updater.indofinity.com"
+
+# Secrets are not stored in this file. Set them with:
+#   npx wrangler secret put GITHUB_TOKEN  (public repo, like dikifi/indofinity:
+#                                          only raises GitHub's rate limit)
+#   npx wrangler secret put TOKEN         (private repo only: downloads then go
+#                                          through this Worker)
+#
+# GITHUB_TOKEN expired: the Worker carries on without it (lower rate limit)
+# and the logs show "GitHub rejected GITHUB_TOKEN".
+# TOKEN expired: GitHub is asked again only every 15 minutes, and requests
+# are answered right away with "no update" (204) or 503. The logs show
+# "GitHub rejected the token".
+# Setting a new token with the commands above deploys a new version, which
+# starts over right away.
+
+[observability]
+enabled = true
+
+# Workers Paid plan only: a hard cap on the CPU time of a single request
+# (default 30 seconds). Requests normally need well below 1 ms.
+# [limits]
+# cpu_ms = 100
