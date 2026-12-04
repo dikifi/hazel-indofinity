@@ -30,13 +30,18 @@ INTERVAL = "15"
 # URL = "https://updater.indofinity.com"
 
 # Secrets are not stored in this file. Set them with:
-#   npx wrangler secret put TOKEN         (private repo: enables download proxying)
-#   npx wrangler secret put GITHUB_TOKEN  (public repo: only raises GitHub's rate limit)
+#   npx wrangler secret put GITHUB_TOKEN  (public repo, like dikifi/indofinity:
+#                                          only raises GitHub's rate limit)
+#   npx wrangler secret put TOKEN         (private repo only: downloads then go
+#                                          through this Worker)
 #
-# When the token expires, GitHub is asked again only every 15 minutes, and
-# requests are answered right away with "no update" (204) or 503. Logs show
-# "GitHub rejected the token". Setting a new token with the command above
-# deploys a new version, which starts over right away.
+# GITHUB_TOKEN expired: the Worker carries on without it (lower rate limit)
+# and the logs show "GitHub rejected GITHUB_TOKEN".
+# TOKEN expired: GitHub is asked again only every 15 minutes, and requests
+# are answered right away with "no update" (204) or 503. The logs show
+# "GitHub rejected the token".
+# Setting a new token with the commands above deploys a new version, which
+# starts over right away.
 
 [observability]
 enabled = true

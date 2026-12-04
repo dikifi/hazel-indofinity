@@ -49,6 +49,8 @@ export const RELEASES_FILE = tag =>
 //   token), with the extra response `headers`
 // - `assetStatus`: only requests for download links of assets fail
 // - `delay`: milliseconds the list of releases takes to arrive
+// - `rejectTokens`: requests with a token fail with 401 (expired token),
+//   requests without one work
 export const mockGitHub = (state = {}) => {
   const calls = []
   const releasesUrl = `https://api.github.com/repos/${ACCOUNT}/${REPOSITORY}/releases?`
@@ -64,6 +66,10 @@ export const mockGitHub = (state = {}) => {
         status: state.status,
         headers: state.headers || {}
       })
+    }
+
+    if (state.rejectTokens && init.headers && init.headers.Authorization) {
+      return new Response('{"message":"Bad credentials"}', { status: 401 })
     }
 
     if (url.startsWith(releasesUrl)) {

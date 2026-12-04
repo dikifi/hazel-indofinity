@@ -266,6 +266,36 @@ describe('Cache when GitHub fails', () => {
     assert.equal(storage.unavailable.status, null)
   })
 
+  it('should carry on without an expired GITHUB_TOKEN', async t => {
+    const errors = captureErrors(t)
+    const state = { rejectTokens: true }
+    const calls = mockGitHub(state)
+    const cache = new Cache({ ...config, githubToken: 'expired' })
+
+    const storage = await cache.loadCache()
+
+    assert.equal(storage.version, 'v1.2.0')
+    assert.equal(storage.unavailable, undefined)
+    assert.match(errors.join('\n'), /GitHub rejected GITHUB_TOKEN/)
+    assert.equal(calls[0].init.headers.Authorization, 'token expired')
+    assert.equal(calls[1].init.headers.Authorization, undefined)
+
+    // Later refreshes leave the token out right away.
+    age(cache)
+    calls.length = 0
+    await cache.loadCache()
+    assert.equal(calls[0].init.headers.Authorization, undefined)
+  })
+
+  it('should not carry on without an expired TOKEN', async t => {
+    captureErrors(t)
+    const calls = mockGitHub({ rejectTokens: true })
+    const storage = await new Cache({ ...config, token: 'expired' }).loadCache()
+
+    assert.equal(storage.unavailable.status, 401)
+    assert.equal(calls.length, 1)
+  })
+
   it('should stop asking GitHub when a download link is refused', async t => {
     captureErrors(t)
     const state = {}

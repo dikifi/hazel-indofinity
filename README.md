@@ -53,14 +53,15 @@ Variables are set in the `[vars]` section of [`wrangler.toml`](wrangler.toml), s
 - `INTERVAL`: Refreshes the cache every x minutes ([restrictions](https://developer.github.com/changes/2012-10-14-rate-limit-changes/)) (defaults to 15 minutes)
 - `PRE`: When defined with a value of `1`, only pre-releases will be cached
 - `TOKEN` (secret): Your GitHub token (for private repos). Downloads are then sent through this server, which asks GitHub for a download link
-- `GITHUB_TOKEN` (secret): A GitHub token that is only used to raise the API rate limit, for public repos
+- `GITHUB_TOKEN` (secret): A GitHub token that is only used to raise the API rate limit, for public repos. If it expires, the server carries on without it
 - `URL`: The server's public URL, used for download links in private repo mode (defaults to the address the request was sent to)
 
 ## When GitHub fails
 
 Requests are always answered right away, and failures do not lead to more requests to GitHub:
 
-- An expired or revoked token (401), missing access (403, 404) or a rate limit: GitHub is not contacted for 15 minutes (or until the rate limit ends, at most an hour). This is shared by all instances of the Worker in a Cloudflare data center.
+- An expired `GITHUB_TOKEN`: the server carries on without it, with GitHub's lower rate limit for requests without a token.
+- An expired or revoked `TOKEN` (401), missing access (403, 404) or a rate limit: GitHub is not contacted for 15 minutes (or until the rate limit ends, at most an hour). This is shared by all instances of the Worker in a Cloudflare data center.
 - Network errors and GitHub server errors: retried twice, then GitHub is left alone for a minute.
 - In the meantime, `/update` answers `204` (no update) in private repo mode, since download links cannot be requested either, and download routes answer `503` with a `Retry-After` header. In public mode, the release cached before keeps being served.
 - The logs (Workers & Pages → your Worker → Logs) show `GitHub rejected the token` when the token expired. After `npx wrangler secret put TOKEN`, the new version starts over right away.
