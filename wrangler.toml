@@ -6,12 +6,12 @@ compatibility_date = "2026-11-23"
 # which is handy for testing before the custom domain is switched over.
 workers_dev = true
 
-# Uncomment once updater.indofinity.com should be served by this Worker.
-# The indofinity.com zone must be on Cloudflare, and the existing DNS record
-# for "updater" (pointing to Vercel) must be deleted first.
-# routes = [
-#   { pattern = "updater.indofinity.com", custom_domain = true }
-# ]
+# Serves the Worker on updater.indofinity.com. The indofinity.com zone must
+# be on Cloudflare, and any other DNS record for "updater" (e.g. the one that
+# pointed to Vercel) must be deleted first, or the deploy fails.
+routes = [
+  { pattern = "updater.indofinity.com", custom_domain = true }
+]
 
 [vars]
 # GitHub user/org and repository holding the releases of the Electron app.
