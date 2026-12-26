@@ -61,6 +61,20 @@ describe('Server', () => {
     assert.match(html, /87\.7 MB/)
   })
 
+  it('should name the platform of every file, Windows first', async () => {
+    const html = await (await get(handler, '/')).text()
+    const labels = [...html.matchAll(/<div class="fileType">([^<]+):/g)].map(
+      match => match[1]
+    )
+
+    assert.deepEqual(labels, [
+      'Windows (.exe)',
+      'macOS (.dmg)',
+      'macOS (.zip)',
+      'macOS Apple Silicon (.zip)'
+    ])
+  })
+
   it('should offer an update to a different version', async () => {
     const response = await get(handler, '/update/darwin/1.1.0')
 
